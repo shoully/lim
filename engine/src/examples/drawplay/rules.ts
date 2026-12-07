@@ -2,10 +2,15 @@ import type { Rules, PlayerIntent, SystemCommand } from "../../commands/command"
 import type { GameState } from "../../game/gameTypes";
 import { PHASE_DRAW, PHASE_END, PHASE_MAIN } from "./types";
 
+function must<T>(value: T | undefined, msg: string): T {
+  if (value === undefined) throw new Error(msg);
+  return value;
+}
+
 function computeScores(state: GameState): GameState {
   const players = { ...state.players };
   for (const p of Object.values(players)) {
-    const table = state.zones[p.zones.table];
+    const table = must(state.zones[p.zones.table], `Missing zone: ${p.zones.table}`);
     players[p.id] = { ...p, score: table.cards.length };
   }
   return { ...state, players };
@@ -13,13 +18,15 @@ function computeScores(state: GameState): GameState {
 
 function computeGameOver(state: GameState): GameState {
   const anyCardsLeft = Object.values(state.players).some((p) => {
-    const deck = state.zones[p.zones.deck].cards.length;
-    const hand = state.zones[p.zones.hand].cards.length;
+    const deck = must(state.zones[p.zones.deck], `Missing zone: ${p.zones.deck}`).cards.length;
+    const hand = must(state.zones[p.zones.hand], `Missing zone: ${p.zones.hand}`).cards.length;
     return deck + hand > 0;
   });
 
   if (!anyCardsLeft) {
-    const players = Object.values(state.players).slice().sort((a, b) => b.score - a.score);
+    const players = Object.values(state.players)
+      .slice()
+      .sort((a, b) => b.score - a.score);
     const winner = players[0]!;
     return { ...state, gameOver: { winnerPlayerId: winner.id, reason: "No cards left" } };
   }
@@ -38,6 +45,7 @@ export const drawPlayRules: Rules = {
     if (intent.type === "INTENT_DRAW") {
       if (state.turn.phase !== PHASE_DRAW) return { error: "Not in DRAW phase" };
       const deck = state.zones[me.zones.deck];
+      if (!deck) return { error: "Missing deck zone" };
       if (!deck.cards.length) return { error: "Deck empty" };
 
       return {
@@ -51,6 +59,7 @@ export const drawPlayRules: Rules = {
     if (intent.type === "INTENT_PLAY_CARD") {
       if (state.turn.phase !== PHASE_MAIN) return { error: "Not in MAIN phase" };
       const hand = state.zones[me.zones.hand];
+      if (!hand) return { error: "Missing hand zone" };
       if (!hand.cards.includes(intent.cardId)) return { error: "Card not in hand" };
 
       return {
@@ -81,9 +90,11 @@ export const drawPlayRules: Rules = {
     if (next.turn.phase === PHASE_MAIN) {
       const pid = next.turn.currentPlayerId;
       const me = next.players[pid];
-      const hand = next.zones[me.zones.hand];
-      if (hand.cards.length === 0) {
-        next = { ...next, turn: { ...next.turn, phase: PHASE_END } };
+      if (me) {
+        const hand = next.zones[me.zones.hand];
+        if (hand && hand.cards.length === 0) {
+          next = { ...next, turn: { ...next.turn, phase: PHASE_END } };
+        }
       }
     }
 

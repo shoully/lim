@@ -25,11 +25,14 @@ describe("drawplay hardening: intents vs system commands", () => {
     for (let i = 0; i < 4; i++) {
       const pid = s.turn.currentPlayerId;
       const me = s.players[pid];
+      if (!me) throw new Error("Missing current player");
 
       s = engine.step(s, { type: "INTENT_DRAW", playerId: pid });
 
       if (s.turn.phase === "MAIN") {
         const hand = s.zones[me.zones.hand];
+        if (!hand) throw new Error("Missing hand zone");
+
         if (hand.cards.length) {
           const cardId = hand.cards[hand.cards.length - 1]!;
           s = engine.step(s, { type: "INTENT_PLAY_CARD", playerId: pid, cardId });
@@ -42,7 +45,7 @@ describe("drawplay hardening: intents vs system commands", () => {
     }
 
     const systemCommands = s.actionLog.map((x) => x.command as SystemCommand);
-    const s2 = replayFromSystemCommands(createDrawPlayGame(42), systemCommands);
+    const s2 = replayFromSystemCommands(createDrawPlayGame(42), systemCommands, drawPlayRules);
 
     expect(s2).toEqual(s);
   });

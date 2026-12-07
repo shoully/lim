@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+*.tsbuildinfo
+engine/test/*.d.ts
+engine/test/*.d.ts.map
+
+# Capacitor native builds
+ios/
+android/
+
+# OS & Editor
+.DS_Store
+.vscode/
+.idea/
+*.log

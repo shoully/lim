@@ -1,20 +1,20 @@
 import Phaser from "phaser";
-import type { GameState } from "engine";
-import { StateBinder } from "../mapping/StateBinder";
-import { InputController } from "../input/InputController";
+import type { GameState, PlayerIntent } from "engine";
+import { StateBinder } from "../../mapping/StateBinder";
+import { InputController } from "../../input/InputController";
 
 export class GameScene extends Phaser.Scene {
   private binder!: StateBinder;
   private inputController!: InputController;
 
   private getState!: () => GameState;
-  private dispatch!: (cmd: any) => void;
+  private dispatch!: (cmd: PlayerIntent) => void;
 
   constructor() {
     super("GameScene");
   }
 
-  init(data: { getState: () => GameState; dispatch: (cmd: any) => void }) {
+  init(data: { getState: () => GameState; dispatch: (cmd: PlayerIntent) => void }) {
     this.getState = data.getState;
     this.dispatch = data.dispatch;
   }

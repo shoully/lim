@@ -3,11 +3,12 @@ import type { CardDef, CardInstance } from "../../model/card";
 import { Mulberry32 } from "../../core/rng";
 import { PHASE_DRAW } from "./types";
 
-let nextInstance = 1;
-const cid = () => `card_${nextInstance++}`;
-
 export function createDrawPlayGame(seed: number): GameState {
   const rng = new Mulberry32(seed);
+
+  // IMPORTANT: must be per-game, not module-global, for deterministic replays.
+  let nextInstance = 1;
+  const cid = () => `card_${nextInstance++}`;
 
   const cardDefs: Record<string, CardDef> = {};
   for (let i = 1; i <= 10; i++) {
@@ -53,7 +54,10 @@ export function createDrawPlayGame(seed: number): GameState {
     const z = (zones as any)[zoneId] as { cards: string[] };
     for (let i = z.cards.length - 1; i > 0; i--) {
       const j = rng.nextInt(i + 1);
-      [z.cards[i], z.cards[j]] = [z.cards[j], z.cards[i]];
+      const a = z.cards[i]!;
+      const b = z.cards[j]!;
+      z.cards[i] = b;
+      z.cards[j] = a;
     }
   };
   shuffle(p1DeckId);

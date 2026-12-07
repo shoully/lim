@@ -4,6 +4,11 @@ import { CardView } from "../view/CardView";
 import { layoutZone } from "../view/ZoneLayout";
 import { tweenMove } from "../view/Animations";
 
+function must<T>(value: T | undefined, msg: string): T {
+  if (value === undefined) throw new Error(msg);
+  return value;
+}
+
 export class StateBinder {
   private cardViews = new Map<string, CardView>();
   private lastZoneOfCard = new Map<string, string>();
@@ -13,7 +18,7 @@ export class StateBinder {
   bind(state: GameState) {
     for (const [cardId, card] of Object.entries(state.cards)) {
       if (!this.cardViews.has(cardId)) {
-        const def = state.cardDefs[card.defId];
+        const def = must(state.cardDefs[card.defId], `Missing card def: ${card.defId}`);
         const view = new CardView(this.scene, cardId, def.name);
         this.cardViews.set(cardId, view);
       }

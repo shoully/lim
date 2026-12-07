@@ -1,12 +1,13 @@
 import type { GameState } from "../game/gameTypes";
 import type { SystemCommand } from "./command";
 
-function clone<T>(obj: T): T {
-  return structuredClone(obj);
+function cloneState<T>(obj: T): T {
+  // GameState is serialization-friendly data, so JSON cloning is OK here.
+  return JSON.parse(JSON.stringify(obj)) as T;
 }
 
 export function applySystem(state: GameState, cmd: SystemCommand): GameState {
-  const s = clone(state);
+  const s = cloneState(state);
 
   switch (cmd.type) {
     case "SYS_DRAW_CARD": {

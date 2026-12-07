@@ -1,6 +1,5 @@
-import Phaser from "phaser";
+import type Phaser from "phaser";
 import type { GameState, PlayerIntent } from "engine";
-import { PHASE_DRAW, PHASE_MAIN } from "engine";
 
 export class InputController {
   constructor(
@@ -11,23 +10,26 @@ export class InputController {
     scene.input.on("pointerdown", () => {
       const state = this.getState();
       const pid = state.turn.currentPlayerId;
-      if (state.turn.phase === PHASE_DRAW) {
+      if (state.turn.phase === "DRAW") {
         this.dispatch({ type: "INTENT_DRAW", playerId: pid });
       }
     });
 
-    scene.input.on("gameobjectdown", (_p, obj) => {
-      const anyObj = obj as any;
-      const cardId: string | undefined = anyObj.cardId;
-      if (!cardId) return;
+    scene.input.on(
+      "gameobjectdown",
+      (_pointer: Phaser.Input.Pointer, obj: Phaser.GameObjects.GameObject) => {
+        const anyObj = obj as any;
+        const cardId: string | undefined = anyObj.cardId;
+        if (!cardId) return;
 
-      const state = this.getState();
-      const pid = state.turn.currentPlayerId;
+        const state = this.getState();
+        const pid = state.turn.currentPlayerId;
 
-      if (state.turn.phase === PHASE_MAIN) {
-        this.dispatch({ type: "INTENT_PLAY_CARD", playerId: pid, cardId });
+        if (state.turn.phase === "MAIN") {
+          this.dispatch({ type: "INTENT_PLAY_CARD", playerId: pid, cardId });
+        }
       }
-    });
+    );
 
     scene.input.keyboard?.on("keydown-E", () => {
       const state = this.getState();
