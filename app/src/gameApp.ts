@@ -17,17 +17,18 @@ export function startGameApp(mount: HTMLElement) {
 
   const renderHud = () => {
     const pid = state.turn.currentPlayerId;
-    const playerName = pid === "p1" ? "Player 1" : "Player 2";
+    const playerName = state.players[pid]?.name ?? pid;
     const phase = state.turn.phase;
-    const p1Score = state.players["p1"]?.score ?? 0;
-    const p2Score = state.players["p2"]?.score ?? 0;
+    const p1Score = state.players["P1"]?.score ?? 0;
+    const p2Score = state.players["P2"]?.score ?? 0;
 
     if (scoreBox) {
       scoreBox.textContent = `P1: ${p1Score}  |  P2: ${p2Score}`;
     }
 
     if (state.gameOver) {
-      const winner = state.gameOver.winnerPlayerId === "p1" ? "Player 1" : "Player 2";
+      const winnerId = state.gameOver.winnerPlayerId;
+      const winner = (winnerId && state.players[winnerId]?.name) || winnerId || "Draw";
       if (phasePill) {
         phasePill.textContent = `GAME OVER • ${winner} Wins`;
         phasePill.className = "pill end";
